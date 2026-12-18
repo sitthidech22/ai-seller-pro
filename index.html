@@ -70,7 +70,54 @@ function show(id,btn){document.querySelectorAll('.section').forEach(x=>x.classLi
 function addTask(){let v=document.getElementById('command').value.trim();if(!v)return alert('กรุณาพิมพ์คำสั่งก่อน');tasks.unshift({text:v,status:'บันทึกคำสั่งแล้ว',time:new Date().toLocaleString('th-TH')});set('asp_tasks',tasks);document.getElementById('command').value='';render();alert('บันทึกคำสั่งในต้นแบบแล้ว — ยังไม่ได้ส่งให้ AI ทำงานจริง')}
 function fillExample(){document.getElementById('command').value='ช่วยวางสคริปต์คลิปขายสินค้า 3 แบบ ความยาว 20 วินาที พร้อม Hook แคปชั่น และแฮชแท็ก'}
 function saveProduct(){let n=document.getElementById('pname').value.trim();if(!n)return alert('ใส่ชื่อสินค้าก่อน');products.unshift({name:n,link:document.getElementById('plink').value,detail:document.getElementById('pdetail').value});set('asp_products',products);['pname','plink','pdetail'].forEach(id=>document.getElementById(id).value='');render();alert('บันทึกสินค้าแล้ว')}
-function makeScript(){let p=products[Number(document.getElementById('productSelect').value)];if(!p)return alert('กรุณาเพิ่มและเลือกสินค้าก่อน');let style=document.getElementById('style').value;let out=`แนวคลิป: ${style}\nสินค้า: ${p.name}\n\n0-3 วินาที | HOOK\n“กำลังเจอปัญหานี้อยู่หรือเปล่า?”\n\n3-8 วินาที | แนะนำสินค้า\n“นี่คือ ${p.name} ตัวช่วยที่น่าสนใจสำหรับคุณ”\n\n8-16 วินาที | จุดเด่น\n${p.detail||'อธิบายจุดเด่นจากข้อมูลสินค้าจริง ห้ามกล่าวอ้างเกินจริง'}\n\n16-20 วินาที | CTA\n“ดูรายละเอียดสินค้าได้ที่ตะกร้า”\n\nหมายเหตุ: ตรวจสอบคุณสมบัติ ราคา และคำกล่าวอ้างกับหน้าสินค้าจริงก่อนเผยแพร่`;document.getElementById('scriptResult').textContent=out}
+function 
+async function makeScript() {
+  const select = document.getElementById('productSelect');
+  const p = products[Number(select.value)];
+
+  if (!p) {
+    return alert('กรุณาเลือกสินค้าก่อน');
+  }
+
+  const style = document.getElementById('style').value;
+  const result = document.getElementById('scriptResult');
+
+  result.textContent = 'กำลังให้ Gemini AI เขียนสคริปต์...';
+
+  try {
+    const response = await fetch(
+      'https://ai-seller-pro.onrender.com/api/generate-script',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          productName: p.name,
+          productDetails: p.detail || '',
+          style: style,
+          duration: 20
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || data.error || 'AI ทำงานไม่สำเร็จ');
+    }
+
+    if (!data.script) {
+      throw new Error('ไม่พบข้อความสคริปต์จาก AI');
+    }
+
+    result.textContent = data.script;
+
+  } catch (error) {
+    result.textContent = 'เกิดข้อผิดพลาด: ' + error.message;
+  }
+}
+  
 function addSchedule(){let n=document.getElementById('sname').value.trim(),d=document.getElementById('sdate').value;if(!n||!d)return alert('กรอกชื่อคลิปและวันเวลาก่อน');schedules.push({name:n,date:d});set('asp_schedules',schedules);document.getElementById('sname').value='';document.getElementById('sdate').value='';render()}
 function clearData(){if(confirm('ลบข้อมูลทดลองทั้งหมดในเบราว์เซอร์นี้หรือไม่?')){['asp_products','asp_tasks','asp_schedules'].forEach(k=>localStorage.removeItem(k));products=[];tasks=[];schedules=[];render()}}
 function render(){document.getElementById('productCount').textContent=products.length;document.getElementById('videoCount').textContent=0;document.getElementById('queueCount').textContent=schedules.length;document.getElementById('taskList').innerHTML=tasks.length?tasks.map(t=>`<div class="task"><b>${esc(t.text)}</b><div class="muted">${esc(t.status)} · ${esc(t.time)}</div></div>`).join(''):'ยังไม่มีงานในระบบ';document.getElementById('productList').innerHTML=products.map(p=>`<div class="card" style="margin-top:10px"><b>${esc(p.name)}</b><p class="muted">${esc(p.detail||'ยังไม่มีรายละเอียด')}</p></div>`).join('');document.getElementById('productSelect').innerHTML='<option value="">เลือกสินค้า</option>'+products.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');document.getElementById('scheduleList').innerHTML=schedules.map(s=>`<div class="task"><b>${esc(s.name)}</b><div class="muted">${new Date(s.date).toLocaleString('th-TH')}</div></div>`).join('')}
