@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101426">
+<title>AI Seller Pro</title>
+<style>
+:root{--bg:#0b1020;--panel:#151c31;--panel2:#1b2540;--line:#293653;--txt:#f4f6ff;--muted:#9eabc8;--a:#8b7cff;--b:#29d3b0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#111a30);color:var(--txt);font:15px system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+header{padding:20px 18px 14px;position:sticky;top:0;background:#0d1425ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:2}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--a),#36cdb8);display:grid;place-items:center;font-size:22px;font-weight:900}
+h1{font-size:19px;margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+main{max-width:900px;margin:auto;padding:18px 14px 100px}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #27675d;color:#72e7cb;background:#12332f;padding:6px 10px;border-radius:30px;font-size:12px;margin:5px 0 16px}
+h2{font-size:18px;margin:18px 0 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:linear-gradient(145deg,var(--panel),#121a2d);border:1px solid var(--line);border-radius:17px;padding:15px;min-width:0}.metric{font-size:25px;font-weight:800;margin-top:8px}.muted{color:var(--muted);font-size:12px}.icon{font-size:22px}.wide{grid-column:1/-1}
+textarea,input,select{width:100%;background:#0c1426;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--txt);font:inherit;outline:none}textarea{min-height:95px;resize:vertical}
+button{border:0;border-radius:12px;padding:12px 15px;background:linear-gradient(100deg,var(--a),#5f8cff);color:white;font-weight:700;font:inherit;cursor:pointer}
+button.secondary{background:#25314d;border:1px solid #3a496a}button:active{transform:scale(.98)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.task{padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#10182bed;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:3}
+nav button{background:transparent;color:var(--muted);padding:7px 9px;font-size:11px}nav button.active{color:#fff;background:#283454}
+.pill{display:inline-block;border-radius:20px;background:#283454;color:#cbd5f5;padding:4px 8px;font-size:11px}
+.notice{border-left:3px solid #e8b75a;background:#302918;padding:11px;border-radius:8px;color:#f3d99d;font-size:12px;line-height:1.6}
+.section{display:none}.section.active{display:block}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wide{grid-column:span 2}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">AI</div><div><h1>AI Seller Pro</h1><p>ผู้ช่วยสร้างคลิปขายสินค้า TikTok</p></div></div></header>
+<main>
+<div class="status">● ระบบต้นแบบพร้อมทดลองใช้งาน</div>
+<section id="dashboard" class="section active">
+<h2>ภาพรวมการทำงาน</h2>
+<div class="grid">
+<div class="card"><div class="icon">🛍️</div><div class="muted">สินค้าที่บันทึก</div><div class="metric" id="productCount">0</div></div>
+<div class="card"><div class="icon">🎬</div><div class="muted">คลิปที่เตรียม</div><div class="metric" id="videoCount">0</div></div>
+<div class="card"><div class="icon">🗓️</div><div class="muted">งานในคิว</div><div class="metric" id="queueCount">0</div></div>
+<div class="card"><div class="icon">☁️</div><div class="muted">การเชื่อมต่อ TikTok</div><div class="metric" style="font-size:15px;color:#f4c76a">ยังไม่เชื่อม</div></div>
+<div class="card wide"><h2 style="margin-top:0">สั่งงาน AI Agent</h2><p class="muted">พิมพ์สิ่งที่ต้องการให้ระบบเตรียมงาน เช่น สร้างคลิปขายสินค้า 3 แบบจากสินค้าที่เลือก</p><textarea id="command" placeholder="พิมพ์คำสั่งภาษาไทย..."></textarea><div class="actions"><button onclick="addTask()">ส่งคำสั่ง</button><button class="secondary" onclick="fillExample()">ตัวอย่างคำสั่ง</button></div></div>
+<div class="card wide"><h2 style="margin-top:0">งานล่าสุด</h2><div id="taskList" class="muted">ยังไม่มีงานในระบบ ลองส่งคำสั่งแรกของคุณ</div></div>
+</div>
+</section>
+<section id="products" class="section">
+<h2>Product Hunter</h2><div class="card"><p class="muted">เพิ่มสินค้าที่คุณมีสิทธิ์โปรโมต เพื่อใช้เป็นข้อมูลตั้งต้นในการเขียนสคริปต์</p>
+<label class="muted">ชื่อสินค้า</label><input id="pname" placeholder="เช่น เครื่องปั่นพกพา">
+<label class="muted">ลิงก์สินค้า (ถ้ามี)</label><input id="plink" placeholder="วางลิงก์สินค้า">
+<label class="muted">จุดเด่น / ราคา / ค่าคอมมิชชัน</label><textarea id="pdetail" placeholder="ใส่รายละเอียดสินค้าที่ทราบ"></textarea>
+<div class="actions"><button onclick="saveProduct()">บันทึกสินค้า</button></div></div><div id="productList"></div>
+</section>
+<section id="studio" class="section">
+<h2>AI Video Studio</h2><div class="card"><span class="pill">ขั้นเตรียมสคริปต์</span><p class="muted">เลือกสินค้าที่บันทึกไว้ แล้วสร้างโครงสคริปต์คลิปขายสินค้า</p><select id="productSelect"><option value="">เลือกสินค้า</option></select><select id="style"><option>รีวิวจริงใจ</option><option>ปัญหาและทางแก้</option><option>เปิดคลิปด้วย Hook แรง</option><option>สาธิตวิธีใช้</option></select><div class="actions"><button onclick="makeScript()">สร้างสคริปต์ตัวอย่าง</button></div><div id="scriptResult" style="white-space:pre-wrap;margin-top:12px"></div></div>
+<div class="notice" style="margin-top:12px">เวอร์ชันนี้เตรียมขั้นตอนและสคริปต์เท่านั้น ยังไม่ได้เชื่อมผู้ให้บริการสร้างวิดีโอ AI จึงยังไม่สามารถเรนเดอร์ไฟล์คลิปจริงได้</div>
+</section>
+<section id="schedule" class="section">
+<h2>ตารางโพสต์</h2><div class="card"><p class="muted">เพิ่มรายการเตรียมโพสต์เพื่อวางแผนคิวงาน</p><input id="sname" placeholder="ชื่อคลิป / สินค้า"><input id="sdate" type="datetime-local"><div class="actions"><button onclick="addSchedule()">เพิ่มเข้าคิว</button></div><div id="scheduleList"></div></div>
+<div class="notice" style="margin-top:12px">การตั้งคิวในต้นแบบนี้ยังไม่โพสต์จริง และจะไม่ทำงานต่อเมื่อปิดหน้าเว็บ ต้องพัฒนาระบบ Cloud Scheduler และเชื่อม API ในขั้นถัดไป</div>
+</section>
+<section id="settings" class="section">
+<h2>การตั้งค่าและการเชื่อมต่อ</h2><div class="card"><p><b>TikTok Developer</b></p><p class="muted">ยังไม่ได้เชื่อมบัญชี TikTok</p><span class="pill">รอการตั้งค่า OAuth / API</span><hr style="border-color:var(--line);margin:16px 0"><p><b>สถานะระบบ</b></p><p class="muted">Frontend prototype · ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้</p><button class="secondary" onclick="clearData()">ล้างข้อมูลทดลอง</button></div>
+<div class="notice" style="margin-top:12px">อย่าส่งรหัสผ่านหรือ Access Token ให้ผู้อื่น และห้ามใส่ API Key ลงในโค้ดหน้าเว็บ เวอร์ชันจริงจะเก็บข้อมูลลับไว้บน Backend เท่านั้น</div>
+</section>
+</main>
+<nav>
+<button class="active" onclick="show('dashboard',this)">🏠<br>หน้าหลัก</button><button onclick="show('products',this)">🛍️<br>สินค้า</button><button onclick="show('studio',this)">🎬<br>สร้างคลิป</button><button onclick="show('schedule',this)">🗓️<br>ตารางโพสต์</button><button onclick="show('settings',this)">⚙️<br>ตั้งค่า</button>
+</nav>
+<script>
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let products=get('asp_products'),tasks=get('asp_tasks'),schedules=get('asp_schedules');
+function show(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
+function addTask(){let v=document.getElementById('command').value.trim();if(!v)return alert('กรุณาพิมพ์คำสั่งก่อน');tasks.unshift({text:v,status:'บันทึกคำสั่งแล้ว',time:new Date().toLocaleString('th-TH')});set('asp_tasks',tasks);document.getElementById('command').value='';render();alert('บันทึกคำสั่งในต้นแบบแล้ว — ยังไม่ได้ส่งให้ AI ทำงานจริง')}
+function fillExample(){document.getElementById('command').value='ช่วยวางสคริปต์คลิปขายสินค้า 3 แบบ ความยาว 20 วินาที พร้อม Hook แคปชั่น และแฮชแท็ก'}
+function saveProduct(){let n=document.getElementById('pname').value.trim();if(!n)return alert('ใส่ชื่อสินค้าก่อน');products.unshift({name:n,link:document.getElementById('plink').value,detail:document.getElementById('pdetail').value});set('asp_products',products);['pname','plink','pdetail'].forEach(id=>document.getElementById(id).value='');render();alert('บันทึกสินค้าแล้ว')}
+function makeScript(){let p=products[Number(document.getElementById('productSelect').value)];if(!p)return alert('กรุณาเพิ่มและเลือกสินค้าก่อน');let style=document.getElementById('style').value;let out=`แนวคลิป: ${style}\nสินค้า: ${p.name}\n\n0-3 วินาที | HOOK\n“กำลังเจอปัญหานี้อยู่หรือเปล่า?”\n\n3-8 วินาที | แนะนำสินค้า\n“นี่คือ ${p.name} ตัวช่วยที่น่าสนใจสำหรับคุณ”\n\n8-16 วินาที | จุดเด่น\n${p.detail||'อธิบายจุดเด่นจากข้อมูลสินค้าจริง ห้ามกล่าวอ้างเกินจริง'}\n\n16-20 วินาที | CTA\n“ดูรายละเอียดสินค้าได้ที่ตะกร้า”\n\nหมายเหตุ: ตรวจสอบคุณสมบัติ ราคา และคำกล่าวอ้างกับหน้าสินค้าจริงก่อนเผยแพร่`;document.getElementById('scriptResult').textContent=out}
+function addSchedule(){let n=document.getElementById('sname').value.trim(),d=document.getElementById('sdate').value;if(!n||!d)return alert('กรอกชื่อคลิปและวันเวลาก่อน');schedules.push({name:n,date:d});set('asp_schedules',schedules);document.getElementById('sname').value='';document.getElementById('sdate').value='';render()}
+function clearData(){if(confirm('ลบข้อมูลทดลองทั้งหมดในเบราว์เซอร์นี้หรือไม่?')){['asp_products','asp_tasks','asp_schedules'].forEach(k=>localStorage.removeItem(k));products=[];tasks=[];schedules=[];render()}}
+function render(){document.getElementById('productCount').textContent=products.length;document.getElementById('videoCount').textContent=0;document.getElementById('queueCount').textContent=schedules.length;document.getElementById('taskList').innerHTML=tasks.length?tasks.map(t=>`<div class="task"><b>${esc(t.text)}</b><div class="muted">${esc(t.status)} · ${esc(t.time)}</div></div>`).join(''):'ยังไม่มีงานในระบบ';document.getElementById('productList').innerHTML=products.map(p=>`<div class="card" style="margin-top:10px"><b>${esc(p.name)}</b><p class="muted">${esc(p.detail||'ยังไม่มีรายละเอียด')}</p></div>`).join('');document.getElementById('productSelect').innerHTML='<option value="">เลือกสินค้า</option>'+products.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');document.getElementById('scheduleList').innerHTML=schedules.map(s=>`<div class="task"><b>${esc(s.name)}</b><div class="muted">${new Date(s.date).toLocaleString('th-TH')}</div></div>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body></html>
