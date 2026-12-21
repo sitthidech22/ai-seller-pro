@@ -80,7 +80,7 @@ function addTask(){
   render();
   alert('บันทึกคำสั่งในต้นแบบแล้ว — ยังไม่ได้ส่งให้ AI ทำงานจริง');
 }
-                                                                                                                                                                                        TH')});set('asp_tasks',tasks);document.getElementById('command').value='';render();alert('บันทึกคำสั่งในต้นแบบแล้ว — ยังไม่ได้ส่งให้ AI ทำงานจริง')}
+                                                                                                                                                                                        
 function fillExample(){document.getElementById('command').value='ช่วยวางสคริปต์คลิปขายสินค้า 3 แบบ ความยาว 20 วินาที พร้อม Hook แคปชั่น และแฮชแท็ก'}
 function saveProduct(){let n=document.getElementById('pname').value.trim();if(!n)return alert('ใส่ชื่อสินค้าก่อน');products.unshift({name:n,link:document.getElementById('plink').value,detail:document.getElementById('pdetail').value});set('asp_products',products);['pname','plink','pdetail'].forEach(id=>document.getElementById(id).value='');render();alert('บันทึกสินค้าแล้ว')}
 
