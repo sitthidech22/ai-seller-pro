@@ -122,7 +122,9 @@ async function makeScript() {
 function addSchedule(){let n=document.getElementById('sname').value.trim(),d=document.getElementById('sdate').value;if(!n||!d)return alert('กรอกชื่อคลิปและวันเวลาก่อน');schedules.push({name:n,date:d});set('asp_schedules',schedules);document.getElementById('sname').value='';document.getElementById('sdate').value='';render()}
 function clearData(){if(confirm('ลบข้อมูลทดลองทั้งหมดในเบราว์เซอร์นี้หรือไม่?')){['asp_products','asp_tasks','asp_schedules'].forEach(k=>localStorage.removeItem(k));products=[];tasks=[];schedules=[];render()}}
 function render(){document.getElementById('productCount').textContent=products.length;document.getElementById('videoCount').textContent=0;document.getElementById('queueCount').textContent=schedules.length;document.getElementById('taskList').innerHTML=tasks.length?tasks.map(t=>`<div class="task"><b>${esc(t.text)}</b><div class="muted">${esc(t.status)} · ${esc(t.time)}</div></div>`).join(''):'ยังไม่มีงานในระบบ';document.getElementById('productList').innerHTML=products.map(p=>`<div class="card" style="margin-top:10px"><b>${esc(p.name)}</b><p class="muted">${esc(p.detail||'ยังไม่มีรายละเอียด')}</p></div>`).join('');document.getElementById('productSelect').innerHTML='<option value="">เลือกสินค้า</option>'+products.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');document.getElementById('scheduleList').innerHTML=schedules.map(s=>`<div class="task"><b>${esc(s.name)}</b><div class="muted">${new Date(s.date).toLocaleString('th-TH')}</div></div>`).join('')}
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
 render();
 </script>
 </body></html>
